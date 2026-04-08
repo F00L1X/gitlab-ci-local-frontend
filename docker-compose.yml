@@ -1,0 +1,69 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        GCL_VERSION: "4.70.1"
+    ports:
+      - "3001:3001"
+    environment:
+      - DOCKER_HOST=tcp://dind:2376
+      - DOCKER_TLS_VERIFY=1
+      - DOCKER_CERT_PATH=/certs/client
+      - PROJECTS_DIR=/projects
+      - REGISTRY_URL=http://registry:5000
+      - TEMPLATES_DIR=/templates
+    volumes:
+      - dind-certs-client:/certs/client:ro
+      - ${TEMPLATES_PATH:-./.empty}:/templates:ro
+      # Up to 3 project mounts — unused slots fall back to .empty dir
+      - ${PROJECT_1:-./.empty}:/projects/${PROJECT_1_NAME:-_empty1}
+      - ${PROJECT_2:-./.empty}:/projects/${PROJECT_2_NAME:-_empty2}
+      - ${PROJECT_3:-./.empty}:/projects/${PROJECT_3_NAME:-_empty3}
+    depends_on:
+      dind:
+        condition: service_healthy
+
+  dind:
+    image: docker:27-dind
+    privileged: true
+    environment:
+      - DOCKER_TLS_CERTDIR=/certs
+      - DOCKER_TLS_SAN=DNS:dind
+    command: ["--insecure-registry=registry:5000"]
+    volumes:
+      - dind-certs-ca:/certs/ca
+      - dind-certs-client:/certs/client
+      - ${PROJECT_1:-./.empty}:/projects/${PROJECT_1_NAME:-_empty1}
+      - ${PROJECT_2:-./.empty}:/projects/${PROJECT_2_NAME:-_empty2}
+      - ${PROJECT_3:-./.empty}:/projects/${PROJECT_3_NAME:-_empty3}
+    healthcheck:
+      test: ["CMD", "docker", "info"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    expose:
+      - "2376"
+
+  registry:
+    image: registry:2
+    ports:
+      - "5000:5000"
+    environment:
+      - REGISTRY_STORAGE_DELETE_ENABLED=true
+      - REGISTRY_STORAGE_CACHE_BLOBDESCRIPTOR=inmemory
+    volumes:
+      - registry-data:/var/lib/registry
+    restart: unless-stopped
+
+volumes:
+  dind-certs-ca:
+  dind-certs-client:
+  registry-data:

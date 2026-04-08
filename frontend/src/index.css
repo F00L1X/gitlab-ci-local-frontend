@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root {
+  --gl-bg-default: #ffffff;
+  --gl-bg-subtle: #f0f0f0;
+  --gl-text-primary: #1f1e24;
+  --gl-text-secondary: #737278;
+  --gl-border-default: #dcdcde;
+  --gl-color-purple: #6b4fbb;
+  --gl-color-green: #108548;
+  --gl-color-red: #dd2b0e;
+  --gl-color-orange: #c17d10;
+  --gl-color-blue: #1068bf;
+}
+
+.dark {
+  --gl-bg-default: #1a1a24;
+  --gl-bg-subtle: #27272e;
+  --gl-text-primary: #e4e3e6;
+  --gl-text-secondary: #89888d;
+  --gl-border-default: #404049;
+}
+
+body {
+  background-color: var(--gl-bg-default);
+  color: var(--gl-text-primary);
+}
